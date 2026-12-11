@@ -43,7 +43,6 @@ export function About() {
   const facts = [
     ["Based in", profile.location],
     ["Currently", `${current?.role}, ${current?.company}`],
-    ["Studying", `${education.degree}, ${education.school}`],
     ["Status", profile.openToWork ? "Open to opportunities" : "Not looking right now"],
   ];
 
@@ -132,7 +131,7 @@ export function About() {
           </div>
         </div>
 
-        <dl className="mt-20 grid gap-x-8 sm:grid-cols-2 lg:mt-28 lg:grid-cols-4">
+        <dl className="mt-20 grid gap-x-8 sm:grid-cols-3 lg:mt-28">
           {facts.map(([k, v], i) => (
             <Reveal key={k} delay={i * 0.06} className="flex flex-col gap-1.5 border-t border-ink py-5">
               <dt className="label text-muted">{k}</dt>

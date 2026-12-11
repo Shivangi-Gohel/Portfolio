@@ -89,6 +89,12 @@ function brandColor(hex: string) {
   return lum < 0.2 ? "currentColor" : `#${hex}`;
 }
 
+/** The colour a skill lights up in: its brand colour, or the site accent for generic glyphs. */
+export function skillColor(skill: string) {
+  const icon = brand[skill];
+  return icon ? brandColor(icon.hex) : "var(--accent)";
+}
+
 /**
  * Renders the skill's logo in the current text colour. It switches to the brand colour
  * when a `group` ancestor is hovered, or when `active` is set.

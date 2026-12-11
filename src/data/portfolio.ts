@@ -46,7 +46,7 @@ export const experience: Experience[] = [
   {
     company: "Cephei Infotech",
     role: "Full Stack Developer Intern",
-    period: "Jan 2026 – Present",
+    period: "Jun 2026 – Present",
     location: "Ahmedabad, India",
     current: true,
     summary:
@@ -249,45 +249,25 @@ export const projects: Project[] = [
   },
 ];
 
-export const skillGroups: { title: string; items: string[] }[] = [
+/** Two sections; each skill appears in only one of them. */
+export const skillSections: { title: string; items: string[] }[] = [
   {
-    title: "Languages",
-    items: ["JavaScript", "TypeScript", "Python", "Java", "SQL", "HTML", "CSS"],
+    title: "Tech stack",
+    items: [
+      "JavaScript", "TypeScript", "Python", "Java", "SQL", "HTML", "CSS",
+      "React.js", "Next.js", "Tailwind CSS", "shadcn/ui", "Material UI",
+      "Node.js", "Express.js", "NestJS", "REST APIs",
+      "PostgreSQL", "MongoDB", "SQLite",
+      "Scikit-learn", "TensorFlow",
+    ],
   },
   {
-    title: "Frontend",
-    items: ["React.js", "Next.js", "Tailwind CSS", "shadcn/ui", "Material UI", "Recharts"],
-  },
-  {
-    title: "Backend",
-    items: ["Node.js", "Express.js", "NestJS", "Django", "REST APIs"],
-  },
-  {
-    title: "Databases",
-    items: ["PostgreSQL", "MongoDB", "Mongoose", "SQLite"],
-  },
-  {
-    title: "AI / ML",
-    items: ["Scikit-learn", "TensorFlow", "YOLOv8", "Gemini API", "Vapi"],
-  },
-  {
-    title: "Tools & DevOps",
-    items: ["Git", "GitLab", "Docker", "Vercel", "Render", "Cloudinary", "Postman", "Clerk", "Razorpay", "YouTube API"],
+    title: "Tools",
+    items: ["Git", "GitLab", "Docker", "Vercel", "Render", "Cloudinary", "Postman", "Clerk", "Razorpay", "Vapi"],
   },
 ];
 
-export const achievements = [
-  {
-    title: "HackNUThon 6.0",
-    detail: "Built FoodBite at Nirma University's hackathon — full-stack app plus a fine-tuned YOLOv8 model.",
-    date: "Apr 2025",
-  },
-  {
-    title: "Two internships in 2026",
-    detail: "Shipped production features at Cephei Infotech and Acryonix.",
-    date: "2026",
-  },
-];
+export const skills = [...new Set(skillSections.flatMap((g) => g.items))];
 
 export const sections = [
   { id: "home", label: "Home" },
@@ -295,12 +275,10 @@ export const sections = [
   { id: "experience", label: "Experience" },
   { id: "projects", label: "Projects" },
   { id: "skills", label: "Skills" },
-  { id: "education", label: "Education" },
-  { id: "github", label: "GitHub" },
   { id: "contact", label: "Contact" },
 ] as const;
 
-export const techCount = new Set(skillGroups.flatMap((g) => g.items)).size;
+export const techCount = skills.length;
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
 

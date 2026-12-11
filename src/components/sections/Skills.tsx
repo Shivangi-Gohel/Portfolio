@@ -1,14 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { skillGroups, skillUsage, techCount } from "@/data/portfolio";
+import { skillSections, skillUsage, techCount } from "@/data/portfolio";
 import { Container, Em, MaskLines, Reveal, cn, ease } from "../ui";
-import { SkillIcon } from "../SkillIcon";
+import { SkillIcon, skillColor } from "../SkillIcon";
 
 export function Skills() {
   const [active, setActive] = useState<string | null>(null);
   const usage = active ? skillUsage(active) : [];
+
+  // When the active skill has a known history, fade cards that share none of it.
+  const dimmed = (s: string) =>
+    !!active && active !== s && usage.length > 0 && !skillUsage(s).some((u) => usage.includes(u));
 
   return (
     <section id="skills" className="bg-paper-2 py-24 sm:py-32 lg:py-40">
@@ -33,7 +37,7 @@ export function Skills() {
               </Reveal>
 
               <Reveal delay={0.15}>
-                <div className="mt-10 min-h-[132px] rounded-[20px] border border-line bg-paper p-6">
+                <div className="mt-10 hidden min-h-[132px] rounded-[20px] border border-line bg-paper p-6 lg:block">
                   <AnimatePresence mode="wait">
                     {active ? (
                       <motion.div key={active} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease }}>
@@ -47,7 +51,7 @@ export function Skills() {
                               Used in <span className="text-ink">{usage.join(", ")}</span>
                             </>
                           ) : (
-                            "Part of my wider toolkit: coursework, practice and side projects."
+                            "Part of my wider toolkit."
                           )}
                         </p>
                       </motion.div>
@@ -55,7 +59,7 @@ export function Skills() {
                       <motion.p key="hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-sm text-muted">
                         <span className="label text-ink">Tip</span>
                         <br />
-                        Hover or tap any skill to see where I&apos;ve used it.
+                        Hover any card to see where I&apos;ve used it.
                       </motion.p>
                     )}
                   </AnimatePresence>
@@ -64,34 +68,88 @@ export function Skills() {
             </div>
           </div>
 
-          {/* skill rows */}
-          <div className="lg:col-span-8">
-            {skillGroups.map((g, gi) => (
-              <Reveal key={g.title} delay={gi * 0.04} className="grid gap-4 border-t border-line py-8 first:border-t-0 first:pt-0 sm:grid-cols-[150px_1fr] sm:gap-8 lg:first:pt-2">
-                <p className="label pt-2 text-muted">{g.title}</p>
-                <div className="flex flex-wrap gap-x-1 gap-y-1">
-                  {g.items.map((s) => (
-                    <button
+          {/* card grids */}
+          <div className="space-y-14 lg:col-span-8 lg:pt-2" onMouseLeave={() => setActive(null)}>
+            {skillSections.map((g) => (
+              <div key={g.title}>
+                <Reveal className="mb-5 flex items-center gap-4">
+                  <h3 className="label text-ink">{g.title}</h3>
+                  <span className="h-px flex-1 bg-line" />
+                  <span className="label tabular-nums text-muted">{String(g.items.length).padStart(2, "0")}</span>
+                </Reveal>
+
+                <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+                  {g.items.map((s, i) => (
+                    <motion.li
                       key={s}
-                      onMouseEnter={() => setActive(s)}
-                      onFocus={() => setActive(s)}
-                      onClick={() => setActive(s)}
-                      className={cn(
-                        "group inline-flex items-center gap-[0.38em] rounded-full py-1.5 pl-3 pr-4 font-display text-2xl font-medium tracking-tight transition-[color,background-color,opacity] duration-300 sm:text-[1.7rem]",
-                        active === s ? "bg-ink text-paper" : "hover:bg-paper",
-                        active && active !== s && skillUsage(active).length > 0 && !skillUsage(s).some((u) => skillUsage(active).includes(u)) && "opacity-40",
-                      )}
+                      initial={{ opacity: 0, y: 12 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: "-40px" }}
+                      transition={{ duration: 0.6, ease, delay: (i % 12) * 0.03 }}
                     >
-                      <SkillIcon skill={s} active={active === s} className="size-[0.78em]" />
-                      {s}
-                    </button>
+                      <SkillCard
+                        skill={s}
+                        active={active === s}
+                        dimmed={dimmed(s)}
+                        onActivate={() => setActive(s)}
+                      />
+                    </motion.li>
                   ))}
-                </div>
-              </Reveal>
+                </ul>
+              </div>
             ))}
           </div>
         </div>
       </Container>
     </section>
+  );
+}
+
+function SkillCard({ skill, active, dimmed, onActivate }: { skill: string; active: boolean; dimmed: boolean; onActivate: () => void }) {
+  return (
+    <button
+      type="button"
+      onMouseEnter={onActivate}
+      onFocus={onActivate}
+      onClick={onActivate}
+      aria-pressed={active}
+      style={{ "--brand": skillColor(skill) } as CSSProperties}
+      className={cn(
+        "group relative flex w-full items-center gap-2.5 overflow-hidden rounded-[12px] border bg-paper py-2 pl-2 pr-3 text-left outline-none",
+        "transition-[transform,border-color,box-shadow,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "hover:-translate-y-0.5 focus-visible:-translate-y-0.5",
+        "hover:border-[color-mix(in_srgb,var(--brand)_45%,var(--line))] hover:shadow-[0_10px_24px_-16px_var(--brand)]",
+        "focus-visible:border-[color-mix(in_srgb,var(--brand)_45%,var(--line))] focus-visible:shadow-[0_10px_24px_-16px_var(--brand)]",
+        active
+          ? "-translate-y-0.5 border-[color-mix(in_srgb,var(--brand)_45%,var(--line))] shadow-[0_10px_24px_-16px_var(--brand)]"
+          : "border-line",
+        dimmed && "opacity-45",
+      )}
+    >
+      {/* soft brand glow from the logo side */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100",
+          active && "opacity-100",
+        )}
+        style={{ background: "radial-gradient(60% 140% at 0% 50%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 75%)" }}
+      />
+
+      {/* logo chip: every logo sits in the same square, so marks read at one size */}
+      <span
+        className={cn(
+          "relative grid size-8 shrink-0 place-items-center rounded-[9px] bg-[color-mix(in_srgb,var(--brand)_9%,var(--paper-2))] transition-[transform,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "group-hover:scale-[1.08] group-hover:bg-[color-mix(in_srgb,var(--brand)_16%,var(--paper))]",
+          active && "scale-[1.08] bg-[color-mix(in_srgb,var(--brand)_16%,var(--paper))]",
+        )}
+      >
+        <SkillIcon skill={skill} active className="size-[18px]" />
+      </span>
+
+      <span className="relative min-w-0 truncate text-[13px] font-medium tracking-tight text-ink sm:text-sm">
+        {skill}
+      </span>
+    </button>
   );
 }

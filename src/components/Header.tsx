@@ -7,7 +7,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/
 import { profile, sections } from "@/data/portfolio";
 import { cn, ease } from "./ui";
 
-const navItems = sections.filter((s) => !["home", "github"].includes(s.id));
+const navItems = sections.filter((s) => s.id !== "home");
 
 function useActiveSection(enabled: boolean) {
   const [active, setActive] = useState("");

@@ -4,11 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { animate, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-import { education, experience, profile, projects, techCount } from "@/data/portfolio";
-import { LocalTime } from "../LocalTime";
+import { experience, profile, projects, techCount } from "@/data/portfolio";
 import { Container, Em, MaskLines, ease } from "../ui";
 
-function CountUp({ value, decimals = 0, suffix = "" }: { value: number; decimals?: number; suffix?: string }) {
+function CountUp({ value, suffix = "" }: { value: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
   const reduce = useReducedMotion();
@@ -20,14 +19,32 @@ function CountUp({ value, decimals = 0, suffix = "" }: { value: number; decimals
   }, [inView, value, reduce]);
   return (
     <span ref={ref}>
-      {n.toFixed(decimals)}
+      {n.toFixed(0)}
       {suffix}
     </span>
   );
 }
 
-const stats = [
-  { value: Number(education.cgpa), decimals: 1, label: "CGPA at LJ University" },
+// Experience adds up the months worked in each role ("Mar 2026 – Apr 2026" = 2, "Jun 2026 – Present" counts
+// to last month). Months are collected in a set, so overlapping roles count once and gaps don't count.
+function experienceStat() {
+  const now = new Date();
+  const monthIndex = (d: Date) => d.getFullYear() * 12 + d.getMonth();
+  const worked = new Set<number>();
+  for (const e of experience) {
+    const [from, to] = e.period.split(/\s+[–-]\s+/);
+    const start = monthIndex(new Date(`1 ${from}`));
+    const end = /present/i.test(to) ? monthIndex(now) - 1 : monthIndex(new Date(`1 ${to}`));
+    for (let m = start; m <= end; m++) worked.add(m);
+  }
+  const months = Math.max(1, worked.size);
+  if (months < 12) return { value: months, suffix: "+", label: "Months of experience" };
+  const years = Math.floor(months / 12);
+  return { value: years, suffix: "+", label: `Year${years > 1 ? "s" : ""} of experience` };
+}
+
+const stats: { value: number; label: string; suffix?: string }[] = [
+  experienceStat(),
   { value: experience.length, label: "Industry internships" },
   { value: projects.length, label: "Featured projects" },
   { value: techCount, suffix: "+", label: "Tools & technologies" },
@@ -59,9 +76,6 @@ export function Hero() {
               Open to opportunities
             </span>
           )}
-          <span>
-            {profile.location} — <LocalTime />
-          </span>
         </motion.div>
 
         {/* name */}
@@ -111,10 +125,10 @@ export function Hero() {
           {stats.map((s, i) => (
             <div
               key={s.label}
-              className={`py-6 lg:py-8 ${i % 2 ? "pl-5 sm:pl-8" : ""} ${i > 0 ? "lg:border-l lg:border-line lg:pl-8" : ""} ${i % 2 ? "border-l border-line lg:border-l" : ""} ${i < 2 ? "border-b border-line lg:border-b-0" : ""}`}
+              className={`py-6 lg:py-8 ${i % 2 ? "border-l border-line pl-5 sm:pl-8" : "pr-4"} ${i === 2 ? "lg:border-l lg:pl-8" : ""} ${i < 2 ? "border-b border-line lg:border-b-0" : ""}`}
             >
               <p className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-                <CountUp value={s.value} decimals={s.decimals} suffix={s.suffix} />
+                <CountUp value={s.value} suffix={s.suffix} />
               </p>
               <p className="mt-2 text-sm text-muted">{s.label}</p>
             </div>

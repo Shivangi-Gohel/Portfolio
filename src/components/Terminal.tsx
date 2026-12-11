@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useTheme } from "next-themes";
 import { usePathname, useRouter } from "next/navigation";
 import { X } from "lucide-react";
-import { education, experience, profile, projects, sections, skillGroups } from "@/data/portfolio";
+import { education, experience, profile, projects, sections, skillSections } from "@/data/portfolio";
 
 type Line = { id: number; content: ReactNode };
 
@@ -130,7 +130,7 @@ export function Terminal() {
       case "skills":
         print(
           <div className="space-y-1">
-            {skillGroups.map((g) => (
+            {skillSections.map((g) => (
               <p key={g.title}>
                 <span className="text-accent">{g.title}:</span>{" "}
                 <span className="text-muted">{g.items.join(", ")}</span>
