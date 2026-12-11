@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useTheme } from "next-themes";
 import { usePathname, useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { education, experience, profile, projects, sections, skillSections } from "@/data/portfolio";
@@ -20,7 +19,6 @@ export function Terminal() {
   const inputRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const idRef = useRef(0);
-  const { resolvedTheme, setTheme } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -87,7 +85,6 @@ export function Terminal() {
               ["contact", "how to reach me"],
               ["resume", "open my resume"],
               ["goto <section>", sections.map((s) => s.id).join(" | ")],
-              ["theme", "toggle light / dark"],
               ["clear", "clear the screen"],
               ["exit", "close terminal"],
             ].map(([c, d]) => (
@@ -168,10 +165,6 @@ export function Terminal() {
         if (arg && sections.some((s) => s.id === arg)) goto(arg);
         else print(<p className="text-red-600 dark:text-red-400">Unknown section. Try: {sections.map((s) => s.id).join(", ")}</p>);
         break;
-      case "theme":
-        setTheme(resolvedTheme === "dark" ? "light" : "dark");
-        print(<p className="text-muted">Theme toggled.</p>);
-        break;
       case "clear":
         setLines([]);
         break;
@@ -204,7 +197,7 @@ export function Terminal() {
       setValue(n >= 0 ? history[n] : "");
     } else if (e.key === "Tab") {
       e.preventDefault();
-      const match = [...quick, "education", "goto", "theme", "clear", "exit"].find((c) => c.startsWith(value.toLowerCase()));
+      const match = [...quick, "education", "goto", "clear", "exit"].find((c) => c.startsWith(value.toLowerCase()));
       if (match && value) setValue(match);
     }
   };

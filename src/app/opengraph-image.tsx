@@ -16,20 +16,20 @@ export default async function Image() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#f3f0e8",
-          color: "#161614",
+          background: "#121211",
+          color: "#ece8df",
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 24, color: "#6b675e" }}>
-          <div style={{ width: 14, height: 14, borderRadius: 7, background: "#e5481f" }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 24, color: "#9a958a" }}>
+          <div style={{ width: 14, height: 14, borderRadius: 7, background: "#ff6a3d" }} />
           Portfolio · {profile.location}
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 132, fontWeight: 700, letterSpacing: -6, lineHeight: 0.9 }}>{profile.name}</div>
           <div style={{ fontSize: 44, marginTop: 28 }}>{profile.role}</div>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: "#6b675e", borderTop: "2px solid #d8d3c7", paddingTop: 24 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: "#9a958a", borderTop: "2px solid #2a2a27", paddingTop: 24 }}>
           <span>{profile.stackLine}</span>
           <span>B.Tech · CGPA {education.cgpa}</span>
         </div>

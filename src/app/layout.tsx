@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist, Instrument_Serif, JetBrains_Mono } from "next/font/google";
-import { ThemeProvider } from "next-themes";
 import { profile } from "@/data/portfolio";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -31,24 +30,21 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f3f0e8",
+  themeColor: "#121211",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${bricolage.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${geistSans.variable} ${bricolage.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
       <body className="grain min-h-screen">
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          <Header />
-          <Terminal />
-          {children}
-          <Footer />
-        </ThemeProvider>
+        <Header />
+        <Terminal />
+        {children}
+        <Footer />
       </body>
     </html>
   );
